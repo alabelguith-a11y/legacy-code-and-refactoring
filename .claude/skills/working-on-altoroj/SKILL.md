@@ -62,7 +62,7 @@ The three changes to present:
 
 | Where | Problem | Change |
 |---|---|---|
-| `DBUtil.isValidUser` | The login query is built from raw input, like 10 other queries | Prepared statement |
+| `DBUtil.isValidUser` (done) | The login query was built from raw input, like 10 others that remain | Prepared statement |
 | `AdminServlet.doPost` | One if/else chain, complexity 39 | One small class per action |
 | `DBUtil.transferFunds` | Two balance updates without a transaction | One transaction on its own connection. Today all requests share one, so turning off auto-commit there would affect everyone |
 

@@ -16,7 +16,7 @@ The diagram is in `architecture.drawio`. The working rules, the "before" figures
 | 2. Record what it does today in tests | Done, 26 tests |
 | 3. Run it in Docker | Done, a login and a transfer work |
 | 4. Jenkins pipeline with SonarQube | Done |
-| 5. Three refactorings | Not started |
+| 5. Three refactorings | 1 of 3 done: the login query |
 | 6. Measure again and compare | Not started |
 
 ## Tools
@@ -76,12 +76,12 @@ The 26 tests cover the login, the admin forms and the transfers, which are the t
 
 ### Bugs the tests record
 
-Each one is marked `a bug, pinned on purpose` in the tests, so that a refactoring cannot change it by accident.
+Until it is fixed, each one is marked `a bug, pinned on purpose` in the tests, so that a refactoring cannot change it by accident.
 
-| What happens today | Fixed by |
+| Bug | Status |
 |---|---|
-| Logging in with an apostrophe in the name (o'brien) causes a database error | Refactoring 1, the login query |
-| If a transfer fails halfway, the money leaves one account and never reaches the other | Refactoring 3, the transfer |
+| Logging in with an apostrophe in the name (o'brien) causes a database error | Fixed by refactoring 1, the login query |
+| If a transfer fails halfway, the money leaves one account and never reaches the other | To fix in refactoring 3, the transfer |
 | A customer can transfer more than they have | Not planned |
 | A transfer from an account to itself creates money. The page refuses it in the browser, the server does not | Not planned |
 | Changing the password of an unknown user reports success | Not planned |
