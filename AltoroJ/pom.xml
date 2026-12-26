@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Maven build for AltoroJ. Same dependency versions as build.gradle, so the baseline is the untouched app. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.ibm.security.appscan</groupId>
+  <artifactId>altoromutual</artifactId>
+  <version>3.2-SNAPSHOT</version>
+  <packaging>war</packaging>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- JDK 17 can still compile for Java 8. -->
+    <maven.compiler.release>8</maven.compiler.release>
+    <jersey.version>2.27</jersey.version>
+    <sonar.projectKey>altoroj</sonar.projectKey>
+    <!-- Java only, so that every scan can be compared with the first one. -->
+    <sonar.inclusions>**/*.java</sonar.inclusions>
+  </properties>
+
+  <dependencies>
+    <!-- Before javaee-api, whose HttpServlet cannot load outside a server because its messages file is missing. -->
+    <dependency><groupId>javax.servlet</groupId><artifactId>javax.servlet-api</artifactId><version>3.1.0</version><scope>provided</scope></dependency>
+    <dependency><groupId>javax</groupId><artifactId>javaee-api</artifactId><version>7.0</version><scope>provided</scope></dependency>
+    <!-- Exists only as a jar committed in the repo. The war gets it from WebContent/WEB-INF/lib. -->
+    <dependency><groupId>com.ibm.security.appscan</groupId><artifactId>log4altoroj</artifactId><version>1</version><scope>system</scope><systemPath>${project.basedir}/WebContent/WEB-INF/lib/Log4AltoroJ.jar</systemPath></dependency>
+    <dependency><groupId>commons-codec</groupId><artifactId>commons-codec</artifactId><version>1.6</version></dependency>
+    <dependency><groupId>commons-lang</groupId><artifactId>commons-lang</artifactId><version>2.5</version></dependency>
+    <dependency><groupId>org.apache.commons</groupId><artifactId>commons-lang3</artifactId><version>3.3.2</version></dependency>
+    <dependency><groupId>org.apache.derby</groupId><artifactId>derby</artifactId><version>10.8.2.2</version></dependency>
+    <dependency><groupId>org.glassfish.jersey.core</groupId><artifactId>jersey-server</artifactId><version>${jersey.version}</version></dependency>
+    <dependency><groupId>org.glassfish.jersey.containers</groupId><artifactId>jersey-container-servlet</artifactId><version>${jersey.version}</version></dependency>
+    <dependency><groupId>org.glassfish.jersey.inject</groupId><artifactId>jersey-hk2</artifactId><version>${jersey.version}</version></dependency>
+    <dependency><groupId>log4j</groupId><artifactId>log4j</artifactId><version>1.2.16</version></dependency>
+    <dependency><groupId>org.apache.wink</groupId><artifactId>wink-json4j</artifactId><version>1.4</version></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency>
+    <dependency><groupId>org.mockito</groupId><artifactId>mockito-core</artifactId><version>5.23.0</version><scope>test</scope></dependency>
+  </dependencies>
+
+  <build>
+    <finalName>altoromutual</finalName>
+    <sourceDirectory>src</sourceDirectory>
+    <!-- Not under src/: that whole folder is compiled as application code. -->
+    <testSourceDirectory>test</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+        <configuration><warSourceDirectory>WebContent</warSourceDirectory></configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+        <configuration>
+          <!-- The app writes its database and log to ${user.home}/altoro. Keep tests out of the real home. -->
+          <systemPropertyVariables><user.home>${project.build.directory}/home</user.home></systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.14</version>
+        <executions>
+          <execution><goals><goal>prepare-agent</goal></goals></execution>
+          <execution><id>report</id><phase>verify</phase><goals><goal>report</goal></goals></execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
