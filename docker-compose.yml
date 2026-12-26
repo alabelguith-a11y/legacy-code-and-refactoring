@@ -1,0 +1,11 @@
+services:
+  altoroj:
+    build: AltoroJ
+    ports:
+      # The app is insecure on purpose: never open it to the network.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Its database and log. "docker compose down -v" resets them.
+      - altoroj-data:/home/altoro/altoro
+volumes:
+  altoroj-data:
