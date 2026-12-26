@@ -116,6 +116,8 @@ The gate does not judge the old code, so each refactoring only has to be clean i
 
 SonarQube Community keeps one result per project, so its dashboard shows the last branch scanned.
 
+To watch Jenkins refuse a bad change, follow the demo in `README.md`.
+
 ## Key decisions
 
 - **No deployment stage:** the pipeline is there to protect the refactoring.
