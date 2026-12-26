@@ -35,31 +35,25 @@ This runs the tests, builds `target/altoromutual.war` and writes the coverage re
 
 ## Measure
 
-SonarQube needs about 2 GB of RAM. The volume keeps the first scan for the before/after comparison.
+`ci/setup.sh` starts SonarQube and Jenkins the first time, and stores the "before" scan. After that, use `docker compose up -d` in `ci/`. Both need about 2 GB of RAM. The user is `admin`, and the password is in `ci/.env`.
+
+Jenkins builds every branch pushed to GitHub, within two minutes. To scan by hand instead, from `AltoroJ/`:
 
 ```bash
-docker run -d --name sonarqube -p 127.0.0.1:9000:9000 -v sonarqube_data:/opt/sonarqube/data sonarqube:community
-```
-
-At http://localhost:9000, sign in with admin/admin, set a new password and create a token (My Account, Security). Then:
-
-```bash
-export SONAR_TOKEN=<token>
-# Once, before the first scan: the default rule set ignores complexity.
-curl -u "$SONAR_TOKEN:" -X POST http://localhost:9000/api/qualityprofiles/set_default -d language=java --data-urlencode "qualityProfile=Sonar way comprehensive"
+export SONAR_TOKEN=$(sed -n 's/^SONAR_TOKEN=//p' ../ci/.env)
 ./mvnw clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar -Dsonar.host.url=http://localhost:9000
 ```
 
 Baseline before any change (2026-12-26, Java only): 155 code smells, 46 vulnerabilities, 2 bugs, 0% coverage, 0.8% duplication, cyclomatic complexity 357, cognitive complexity 367, 5 methods over the limit of 15, 16.5 h estimated fix time.
 
-For the very first scan, add `-DskipTests` so that the "before" shows 0% coverage. With the current tests it is 23.6%.
+With the current tests, coverage is 23.6%.
 
 ## Refactoring
 
 1. Find every caller, pages included: `grep -rn transferFunds src WebContent`.
 2. Write tests for what the code does today, and see them pass before changing it. Keep bugs in the tests, marked `a bug, pinned on purpose`.
 3. Make one change per branch and keep the behaviour the same.
-4. Build, scan, and compare with the baseline.
+4. Push the branch. Merge only when Jenkins is green, then compare with the baseline.
 5. Fix a bug in its own commit, together with the test that recorded it.
 
 The tests in `test/` are the examples to copy: `TransferCharacterizationTest` calls static methods on a real database, and `AdminServletTest` calls a servlet without a web server.
@@ -88,7 +82,7 @@ The bugs that the tests record are listed in `details.md`. They also show that `
 |---|---|
 | Build cannot find `Log4AltoroJ` | The class exists only in `WebContent/WEB-INF/lib/Log4AltoroJ.jar`. Keep its system-scope dependency |
 | `Can't find bundle for base name javax.servlet.LocalStrings` | Keep `javax.servlet-api` above `javaee-api` in the pom |
-| SonarQube shows almost no code smells | It used the default "Sonar way core" rules. Run the `curl` above and scan again |
+| SonarQube shows almost no code smells | It used the default "Sonar way core" rules. `ci/setup.sh` selects "Sonar way comprehensive" |
 | Two scans disagree | Always use the Maven command. Scanning the source alone finds only 132 smells and 17 vulnerabilities |
 | Tests end up in the war | Everything in `src/` is compiled as the app. Put tests in `test/` |
 | Does not start on Tomcat 10 or later (not tried) | The code uses `javax.servlet`. Use Tomcat 9 or older |

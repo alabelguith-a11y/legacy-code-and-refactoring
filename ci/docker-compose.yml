@@ -1,0 +1,24 @@
+# First start: ./setup.sh. After that: docker compose up -d
+name: refactoring-ci
+services:
+  sonarqube:
+    # Pinned, because another version has other rules and the scans could not be compared.
+    image: sonarqube:26.12.0.136340-community
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      # Holds every scan, including the "before".
+      - sonarqube-data:/opt/sonarqube/data
+  jenkins:
+    build: .
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run setup.sh first}
+      SONAR_TOKEN: ${SONAR_TOKEN:?run setup.sh first}
+      REPO_URL: ${REPO_URL:-https://github.com/alabelguith-a11y/legacy-code-and-refactoring.git}
+    volumes:
+      - jenkins-home:/var/jenkins_home
+volumes:
+  sonarqube-data:
+  jenkins-home:

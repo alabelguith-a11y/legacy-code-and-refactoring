@@ -1,0 +1,40 @@
+# Jenkins reads this file at startup, so nothing has to be set up by hand.
+jenkins:
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${ADMIN_PASSWORD}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: sonar-token
+              description: Lets Jenkins send its scans to SonarQube
+              secret: ${SONAR_TOKEN}
+unclassified:
+  location:
+    url: http://localhost:8081/
+jobs:
+  - script: |
+      multibranchPipelineJob('legacy-refactoring') {
+        branchSources {
+          git {
+            id('project')
+            remote('${REPO_URL}')
+          }
+        }
+        triggers {
+          // GitHub cannot reach a laptop, so Jenkins looks for new commits itself.
+          periodicFolderTrigger {
+            interval('2m')
+          }
+        }
+      }

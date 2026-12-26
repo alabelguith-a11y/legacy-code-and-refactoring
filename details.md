@@ -15,7 +15,7 @@ The diagram is in `architecture.drawio`. The working rules, the "before" figures
 | 1. Measure the original app | Done |
 | 2. Record what it does today in tests | Done, 26 tests |
 | 3. Run it in Docker | Done, a login and a transfer work |
-| 4. Jenkins pipeline with SonarQube | In progress |
+| 4. Jenkins pipeline with SonarQube | Done |
 | 5. Three refactorings | Not started |
 | 6. Measure again and compare | Not started |
 
@@ -37,6 +37,8 @@ Kubernetes is left out on purpose. The database lives inside the app, so only on
 |---|---|
 | `AltoroJ/` | HCL's original app (branch `AltoroJ-3.2`, commit `1919476`), plus what this project adds: `pom.xml`, `mvnw`, `test/` and `Dockerfile` |
 | `docker-compose.yml` | Runs the app on this computer |
+| `Jenkinsfile` | The pipeline: build and test, then the SonarQube quality gate |
+| `ci/` | SonarQube and Jenkins in Docker, configured by files |
 
 The app's Java code is in `AltoroJ/src/com/ibm/security/appscan/altoromutual/`:
 
@@ -95,8 +97,29 @@ docker compose up -d --build
 
 Open http://localhost:8080/altoromutual/. Only this computer can reach it. `docker compose down` stops it, and adding `-v` also resets the data.
 
+## Pipeline
+
+```bash
+cd ci
+./setup.sh              # first start only
+docker compose up -d    # every start after that
+```
+
+Jenkins is at http://localhost:8081 and SonarQube at http://localhost:9000. The user is `admin`, and the password is in `ci/.env`, which stays out of Git.
+
+Jenkins looks for new commits every two minutes and runs two stages on each branch:
+
+1. **Build and test:** stops when a test fails.
+2. **SonarQube quality gate:** stops when the new code has an issue, less than 80% coverage or more than 3% duplication. Coverage and duplication are not checked on changes of fewer than 20 lines.
+
+The gate does not judge the old code, so each refactoring only has to be clean itself. New code means everything changed since the tag `before-refactoring`. `setup.sh` scans that tag and stores it in SonarQube as "original": it is the "before" of the comparison.
+
+SonarQube Community keeps one result per project, so its dashboard shows the last branch scanned.
+
 ## Key decisions
 
+- **No deployment stage:** the pipeline is there to protect the refactoring.
+- **Jenkins asks GitHub for changes:** GitHub cannot reach a laptop.
 - **AltoroJ as the legacy app:** it is really old, it has no tests, and its Apache 2.0 license allows reuse.
 - **Maven rather than Gradle:** Maven is the tool taught in the course. The library versions stay the same, so the first scan describes the original app.
 - **Tests before refactoring:** they record what the app does today, bugs included.
