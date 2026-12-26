@@ -2,7 +2,6 @@ package com.ibm.security.appscan.altoromutual.util;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.SQLException;
@@ -43,7 +42,7 @@ class LoginCharacterizationTest {
     }
 
     @Test
-    void anApostropheInTheNameCausesADatabaseError() { // a bug, pinned on purpose
-        assertThrows(SQLException.class, () -> DBUtil.isValidUser("o'brien", "secret"));
+    void anApostropheInTheNameIsNotAnError() throws SQLException {
+        assertFalse(DBUtil.isValidUser("o'brien", "secret"));
     }
 }
